@@ -17,6 +17,8 @@ def _create_markup(
     rows: int,
     columns: int,
     markup_cls: Type[Markup],
+    *,
+    first_label: str = "0",
 ) -> Markup:
     bubbles = markup_cls()
 
@@ -24,7 +26,7 @@ def _create_markup(
         new_row = index % columns == 0
         bubbles.add_button(
             command=f"/echo Your pressed button **{index}**",
-            label=str(index),
+            label=first_label if index == 0 else str(index),
             new_row=new_row,
         )
 
@@ -78,7 +80,15 @@ async def keyboard_handler(message: IncomingMessage, bot: Bot) -> None:
     columns = int(match.group("columns"))
     markup_auto_adjust = bool(match.group("buttons_auto_adjust"))
 
-    keyboard = cast(KeyboardMarkup, _create_markup(rows, columns, KeyboardMarkup))
+    first_label = (
+        "0 Эта кнопка показывает длинную подпись, чтобы проверить, как приложение "
+        "отображает русский текст при разных размерах экрана и настройках раскладки "
+        "клавиатуры."
+    )
+    keyboard = cast(
+        KeyboardMarkup,
+        _create_markup(rows, columns, KeyboardMarkup, first_label=first_label),
+    )
     await bot.answer_message(
         message.body, keyboard=keyboard, markup_auto_adjust=markup_auto_adjust
     )
